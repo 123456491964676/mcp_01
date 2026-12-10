@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "browser-use": {
+      "command": "/path/to/venv/bin/python",
+      "args": ["-m", "browser_use_mcp.server"],
+      "env": {
+        "BROWSER_USE_CDP_URL": "http://127.0.0.1:9222",
+        "OPENAI_API_KEY": "sk-...",
+        "BROWSER_USE_MAX_CONCURRENCY": "1"
+      }
+    }
+  }
+}

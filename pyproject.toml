@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "browser-use-mcp"
+version = "0.1.0"
+description = "FastMCP server exposing browser-use 1.x as a run_browser_agent tool (CDP attach, multi-LLM, background tasks)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastmcp>=2.12",
+    "browser-use>=1.0,<2.0",
+    "python-dotenv>=1.0",
+]
+
+[project.scripts]
+browser-use-mcp = "browser_use_mcp.server:main"
+
+[tool.setuptools.packages.find]
+include = ["browser_use_mcp*"]
