@@ -1,0 +1,59 @@
+def test_manager_wait_timeout_does_not_kill_task():
+    """核心测试：超时后任务仍在跑，最终还能 await 到结果。"""
+    async def scenario():
+        manager = TaskManager()
+
+        async def slow():
+            await asyncio.sleep(0.1)
+            return {"done": True}
+
+        record = manager.submit("slow", slow)
+        await asyncio.sleep(0)          # 进入 running
+
+        t0 = time.monotonic()
+        result = await manager.wait(record.task_id, 0.05)
+        elapsed = time.monotonic() - t0
+
+        assert result is record
+        assert result.status == "running"        # ← shield 生效：任务没被杀
+        assert 0.04 <= elapsed <= 0.3            # 大约等了 0.05 秒
+
+        # 任务没死 → 继续 await 它，最终能拿到结果
+        final = await record.handle
+        assert final == {"done": True}
+        assert record.status == "completed"
+
+    asyncio.run(scenario())
+如果改为：
+
+def test_manager_wait_timeout_does_not_kill_task():
+    """核心测试：超时后任务仍在跑，最终还能 await 到结果。"""
+    async def scenario():
+        manager = TaskManager()
+
+        async def slow():
+            await asyncio.sleep(0.1)
+            print("1")
+            await asyncio.sleep(0.1)
+            print("2")
+            return {"done": True}
+
+        record = manager.submit("slow", slow)
+        await asyncio.sleep(0)          # 进入 running
+
+        t0 = time.monotonic()
+        result = await manager.wait(record.task_id, 0.05)
+        elapsed = time.monotonic() - t0
+
+        assert result is record
+        assert result.status == "running"        # ← shield 生效：任务没被杀
+        assert 0.04 <= elapsed <= 0.3            # 大约等了 0.05 秒
+
+        # 任务没死 → 继续 await 它，最终能拿到结果
+        final = await record.handle
+        assert final == {"done": True}
+        assert record.status == "completed"
+
+    asyncio.run(scenario())
+----------
+程序
